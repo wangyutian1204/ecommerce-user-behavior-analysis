@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}编辑库存 - 平板电脑销售信息系统{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">编辑库存</h2>
+
+<form method="post" action="{{ url_for('inventory.edit', id=inventory.inventory_id) }}">
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <label class="form-label">商品 <span class="text-danger">*</span></label>
+            <select name="product_id" class="form-select" required>
+                {% for product in products %}
+                <option value="{{ product.product_id }}" {% if product.product_id == inventory.product_id %}selected{% endif %}>
+                    {{ product.product_name }}（{{ product.brand }}）
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">库存数量 <span class="text-danger">*</span></label>
+            <input type="number" name="quantity" class="form-control" min="0" value="{{ inventory.inventory_quantity }}" required>
+        </div>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">预警阈值 <span class="text-danger">*</span></label>
+        <input type="number" name="threshold" class="form-control" min="0" value="{{ inventory.inventory_threshold }}" required>
+        <div class="form-text">库存低于该值时触发预警</div>
+    </div>
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">保存</button>
+        <a href="{{ url_for('inventory.list') }}" class="btn btn-secondary">返回</a>
+    </div>
+</form>
+{% endblock %}

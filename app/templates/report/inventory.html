@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}库存报表 - 平板电脑销售信息系统{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">库存报表</h2>
+
+<!-- 库存预警商品 -->
+<div class="card mb-4">
+    <div class="card-header bg-danger text-white">
+        <h5>库存预警商品（库存≤阈值）</h5>
+    </div>
+    <div class="card-body">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>商品名称</th>
+                    <th>当前库存</th>
+                    <th>预警阈值</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in warning_inventory %}
+                <tr>
+                    <td>{{ item.product_name or '未知' }}</td>
+                    <td>{{ item.inventory_quantity }}</td>
+                    <td>{{ item.inventory_threshold }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="3" class="text-center">暂无库存预警商品</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- 所有商品库存 -->
+<div class="card">
+    <div class="card-header">
+        <h5>全商品库存统计</h5>
+    </div>
+    <div class="card-body">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>商品名称</th>
+                    <th>品牌</th>
+                    <th>当前库存</th>
+                    <th>预警阈值</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in all_inventory %}
+                <tr>
+                    <td>{{ item.product_name or '未知' }}</td>
+                    <td>{{ item.brand or '未知' }}</td>
+                    <td>{{ item.inventory_quantity }}</td>
+                    <td>{{ item.inventory_threshold }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" class="text-center">暂无库存数据</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

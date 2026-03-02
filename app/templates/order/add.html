@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block title %}新增订单 - 平板电脑销售信息系统{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">新增订单</h2>
+
+<!-- 消息提示 -->
+{% with messages = get_flashed_messages() %}
+{% if messages %}
+{% for message in messages %}
+<div class="alert alert-info">{{ message }}</div>
+{% endfor %}
+{% endif %}
+{% endwith %}
+
+<div class="card">
+    <div class="card-body">
+        <form method="post" action="{{ url_for('order.add') }}">
+            <!-- 订单主信息 -->
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <label for="customer_id" class="form-label">客户名称 <span class="text-danger">*</span></label>
+                    <select class="form-select" id="customer_id" name="customer_id" required>
+                        <option value="">请选择客户</option>
+                        {% for customer in customers %}
+                        <option value="{{ customer.customer_id }}">{{ customer.customer_name }} ({{ customer.phone }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label for="payment_method" class="form-label">付款方式 <span class="text-danger">*</span></label>
+                    <select class="form-select" id="payment_method" name="payment_method" required>
+                        <option value="现金">现金</option>
+                        <option value="微信">微信</option>
+                        <option value="支付宝">支付宝</option>
+                        <option value="银行卡">银行卡</option>
+                    </select>
+                </div>
+            </div>
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <label for="delivery_address" class="form-label">交货地址 <span class="text-danger">*</span></label>
+                    <textarea class="form-control" id="delivery_address" name="delivery_address" rows="2" required></textarea>
+                </div>
+                <div class="col-md-6">
+                    <label for="order_status" class="form-label">订单状态 <span class="text-danger">*</span></label>
+                    <select class="form-select" id="order_status" name="order_status" required>
+                        <option value="待付款">待付款</option>
+                        <option value="已付款">已付款</option>
+                        <option value="已发货">已发货</option>
+                        <option value="已完成">已完成</option>
+                        <option value="已取消">已取消</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 订单详情（商品选择） -->
+            <h5 class="mb-3">商品明细</h5>
+            <div class="table-responsive mb-4">
+                <table class="table table-bordered" id="productTable">
+                    <thead>
+                        <tr>
+                            <th>商品名称</th>
+                            <th>品牌/型号</th>
+                            <th>库存数量</th>
+                            <th>单价（元）</th>
+                            <th>购买数量</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <select class="form-select product-select" name="product_id[]" onchange="setProductInfo(this)">
+                                    <option value="">请选择商品</option>
+                                    {% for product in products %}
+                                    <option value="{{ product.product_id }}" data-price="{{ product.price }}" data-stock="{{ product.inventory_quantity or 0 }}">
+                                        {{ product.product_name }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </td>
+                            <td class="model-text">-</td>
+                            <td class="stock-text">-</td>
+                            <td>
+                                <input type="number" class="form-control unit-price-input" name="unit_price[]" step="0.01" readonly>
+                            </td>
+                            <td>
+                                <input type="number" class="form-control quantity-input" name="quantity[]" min="1" value="1">
+                            </td>
+                            <td>
+                                <button type="button" class="btn btn-sm btn-danger" onclick="removeRow(this)">删除</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <button type="button" class="btn btn-secondary mb-4" onclick="addRow()">添加商品</button>
+
+            <!-- 提交按钮 -->
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">创建订单</button>
+                <a href="{{ url_for('order.list') }}" class="btn btn-secondary">返回</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+// 商品信息回显
+function setProductInfo(select) {
+    const option = select.options[select.selectedIndex];
+    const row = select.closest('tr');
+    const modelText = row.querySelector('.model-text');
+    const stockText = row.querySelector('.stock-text');
+    const priceInput = row.querySelector('.unit-price-input');
+    
+    if (option.value) {
+        // 获取商品详情
+        const productId = option.value;
+        const products = {{ products|tojson }};
+        const product = products.find(p => p.product_id == productId);
+        
+        modelText.textContent = `${product.brand}/${product.model}`;
+        stockText.textContent = product.inventory_quantity || 0;
+        priceInput.value = product.price;
+    } else {
+        modelText.textContent = '-';
+        stockText.textContent = '-';
+        priceInput.value = '';
+    }
+}
+
+// 添加商品行
+function addRow() {
+    const table = document.getElementById('productTable').querySelector('tbody');
+    const row = table.querySelector('tr').cloneNode(true);
+    
+    // 清空克隆行的内容
+    const select = row.querySelector('.product-select');
+    select.selectedIndex = 0;
+    row.querySelector('.model-text').textContent = '-';
+    row.querySelector('.stock-text').textContent = '-';
+    row.querySelector('.unit-price-input').value = '';
+    row.querySelector('.quantity-input').value = 1;
+    
+    table.appendChild(row);
+}
+
+// 删除商品行
+function removeRow(btn) {
+    const row = btn.closest('tr');
+    const rows = row.parentElement.querySelectorAll('tr');
+    // 至少保留一行
+    if (rows.length > 1) {
+        row.remove();
+    } else {
+        alert('至少保留一个商品行！');
+    }
+}
+</script>
+{% endblock %}

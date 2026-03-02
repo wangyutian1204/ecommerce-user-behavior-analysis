@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}{% if product %}修改商品{% else %}新增商品{% endif %} - 平板电脑销售信息系统{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">{% if product %}修改商品{% else %}新增商品{% endif %}</h2>
+
+<!-- 消息提示 -->
+{% with messages = get_flashed_messages() %}
+{% if messages %}
+{% for message in messages %}
+<div class="alert alert-info">{{ message }}</div>
+{% endfor %}
+{% endif %}
+{% endwith %}
+
+<div class="card">
+    <div class="card-body">
+        <form method="post" action="{% if product %}{{ url_for('product.edit', id=product.product_id) }}{% else %}{{ url_for('product.add') }}{% endif %}">
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label for="name" class="form-label">商品名称 <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="name" name="name" value="{{ product.product_name if product else '' }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label for="brand" class="form-label">品牌 <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="brand" name="brand" value="{{ product.brand if product else '' }}" required>
+                </div>
+            </div>
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label for="model" class="form-label">型号 <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="model" name="model" value="{{ product.model if product else '' }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label for="supplier_id" class="form-label">供应商 <span class="text-danger">*</span></label>
+                    <select class="form-select" id="supplier_id" name="supplier_id" required>
+                        <option value="">请选择供应商</option>
+                        {% for supplier in suppliers %}
+                        <option value="{{ supplier.supplier_id }}" {% if product and product.supplier_id == supplier.supplier_id %}selected{% endif %}>
+                            {{ supplier.supplier_name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <label for="cpu" class="form-label">CPU配置</label>
+                    <input type="text" class="form-control" id="cpu" name="cpu" value="{{ product.cpu if product else '' }}">
+                </div>
+                <div class="col-md-4">
+                    <label for="memory" class="form-label">内存大小</label>
+                    <input type="text" class="form-control" id="memory" name="memory" value="{{ product.memory if product else '' }}" placeholder="如8GB">
+                </div>
+                <div class="col-md-4">
+                    <label for="storage" class="form-label">存储容量</label>
+                    <input type="text" class="form-control" id="storage" name="storage" value="{{ product.storage if product else '' }}" placeholder="如256GB">
+                </div>
+            </div>
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <label for="screen_size" class="form-label">屏幕尺寸（英寸）</label>
+                    <input type="number" class="form-control" id="screen_size" name="screen_size" value="{{ product.screen_size if product else '' }}" step="0.1">
+                </div>
+                <div class="col-md-8">
+                    <label for="price" class="form-label">单价（元） <span class="text-danger">*</span></label>
+                    <input type="number" class="form-control" id="price" name="price" value="{{ product.price if product else '' }}" step="0.01" required>
+                </div>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">保存</button>
+                <a href="{{ url_for('product.list') }}" class="btn btn-secondary">返回</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

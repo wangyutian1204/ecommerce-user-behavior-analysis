@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}修改订单状态 - 平板电脑销售信息系统{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">修改订单状态（订单号：{{ order.order_id }}）</h2>
+
+<!-- 消息提示 -->
+{% with messages = get_flashed_messages() %}
+{% if messages %}
+{% for message in messages %}
+<div class="alert alert-info">{{ message }}</div>
+{% endfor %}
+{% endif %}
+{% endwith %}
+
+<div class="card" style="max-width: 600px;">
+    <div class="card-body">
+        <form method="post" action="{{ url_for('order.update_status', id=order.order_id) }}">
+            <div class="mb-4">
+                <label class="form-label"><strong>当前状态：</strong></label>
+                {% if order.order_status == '待付款' %}
+                <span class="badge bg-warning">{{ order.order_status }}</span>
+                {% elif order.order_status == '已完成' %}
+                <span class="badge bg-success">{{ order.order_status }}</span>
+                {% elif order.order_status == '已取消' %}
+                <span class="badge bg-danger">{{ order.order_status }}</span>
+                {% else %}
+                <span class="badge bg-info">{{ order.order_status }}</span>
+                {% endif %}
+            </div>
+            <div class="mb-4">
+                <label for="order_status" class="form-label"><strong>新状态 <span class="text-danger">*</span></strong></label>
+                <select class="form-select" id="order_status" name="order_status" required>
+                    {% for status in status_list %}
+                    <option value="{{ status }}" {% if order.order_status == status %}selected{% endif %}>{{ status }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">保存修改</button>
+                <a href="{{ url_for('order.list') }}" class="btn btn-secondary">返回</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

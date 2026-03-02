@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}销售报表 - 平板电脑销售信息系统{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">销售报表</h2>
+
+<!-- 时间范围筛选 -->
+<div class="row mb-3">
+    <div class="col-md-6">
+        <form method="get" action="{{ url_for('report.sales') }}" class="d-flex gap-2">
+            <input type="date" name="start_date" class="form-control" value="{{ start_date }}">
+            <span class="align-self-center">至</span>
+            <input type="date" name="end_date" class="form-control" value="{{ end_date }}">
+            <button type="submit" class="btn btn-primary">查询</button>
+        </form>
+    </div>
+</div>
+
+<!-- 按日期统计销售额 -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h5>按日期销售额统计</h5>
+    </div>
+    <div class="card-body">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>日期</th>
+                    <th>当日销售额（元）</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in daily_sales %}
+                <tr>
+                    <td>{{ item.sale_date }}</td>
+                    <td>{{ "%.2f"|format(item.daily_sales or 0) }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="2" class="text-center">暂无数据</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- 按商品统计销量 -->
+<div class="card">
+    <div class="card-header">
+        <h5>按商品销量统计</h5>
+    </div>
+    <div class="card-body">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>商品名称</th>
+                    <th>总销量（台）</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in product_sales %}
+                <tr>
+                    <td>{{ item.product_name or '未知' }}</td>
+                    <td>{{ item.total_quantity or 0 }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="2" class="text-center">暂无数据</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
